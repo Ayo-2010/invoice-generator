@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invoice Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <h1>Invoice Generator</h1>
+        <p class="topbar-sub">Build it, save the draft, print the sheet.</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="saveBtn" class="btn ghost">Save draft</button>
+        <button id="clearBtn" class="btn ghost">Clear</button>
+        <button id="printBtn" class="btn primary">Print</button>
+      </div>
+    </header>
+
+    <p id="status" class="status" hidden></p>
+
+    <div class="workspace">
+      <section class="builder">
+        <div class="group">
+          <h2>From</h2>
+          <div class="field">
+            <label for="businessName">Business name</label>
+            <input id="businessName" type="text" placeholder="Northwind Studio">
+          </div>
+          <div class="field">
+            <label for="businessEmail">Email</label>
+            <input id="businessEmail" type="text" placeholder="hello@northwind.co">
+          </div>
+          <div class="field">
+            <label for="businessAddress">Address</label>
+            <textarea id="businessAddress" rows="3" placeholder="12 Harbour Lane, Bristol"></textarea>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2>Bill to</h2>
+          <div class="field">
+            <label for="clientName">Client name</label>
+            <input id="clientName" type="text" placeholder="Acme Ltd">
+          </div>
+          <div class="field">
+            <label for="clientAddress">Client address</label>
+            <textarea id="clientAddress" rows="3" placeholder="9 Market Street, Leeds"></textarea>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2>Invoice details</h2>
+          <div class="field">
+            <label for="invoiceNumber">Invoice number</label>
+            <input id="invoiceNumber" type="text" placeholder="INV-0001">
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="issueDate">Issue date</label>
+              <input id="issueDate" type="date">
+            </div>
+            <div class="field">
+              <label for="dueDate">Due date</label>
+              <input id="dueDate" type="date">
+            </div>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="currency">Currency</label>
+              <select id="currency">
+                <option value="$">$ Dollar</option>
+                <option value="€">€ Euro</option>
+                <option value="£">£ Pound</option>
+                <option value="¥">¥ Yen</option>
+                <option value="₹">₹ Rupee</option>
+                <option value="R$">R$ Real</option>
+                <option value="A$">A$ Aus dollar</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="taxRate">Tax rate %</label>
+              <input id="taxRate" type="number" min="0" step="0.1" placeholder="20">
+            </div>
+          </div>
+          <div class="field">
+            <label for="discount">Discount %</label>
+            <input id="discount" type="number" min="0" step="0.1" placeholder="0">
+          </div>
+        </div>
+
+        <div class="group">
+          <h2>Line items</h2>
+          <div class="items-wrap">
+            <table class="items-editor">
+              <thead>
+                <tr>
+                  <th scope="col">Description</th>
+                  <th scope="col" class="num">Qty</th>
+                  <th scope="col" class="num">Unit price</th>
+                  <th scope="col"><span class="sr">Remove</span></th>
+                </tr>
+              </thead>
+              <tbody id="items"></tbody>
+            </table>
+          </div>
+          <button id="addItem" class="btn dashed">+ Add line</button>
+        </div>
+
+        <div class="group">
+          <h2>Notes</h2>
+          <div class="field">
+            <label for="notes">Payment notes</label>
+            <textarea id="notes" rows="3" placeholder="Thank you. Payment due within 14 days."></textarea>
+          </div>
+        </div>
+
+        <p class="hint">Press <kbd>Ctrl</kbd> + <kbd>S</kbd> to save the draft · <kbd>Ctrl</kbd> + <kbd>P</kbd> to print.</p>
+      </section>
+
+      <section class="sheet-wrap">
+        <article class="sheet">
+          <header class="sheet-head">
+            <div class="sheet-from">
+              <p class="sheet-business" id="sheetBusinessName">Your business</p>
+              <p id="sheetBusinessEmail"></p>
+              <p id="sheetBusinessAddress"></p>
+            </div>
+            <div class="sheet-title">
+              <h2>Invoice</h2>
+              <p class="sheet-number" id="sheetNumber">INV-0001</p>
+              <p>Issued <span id="sheetIssue">—</span></p>
+              <p>Due <span id="sheetDue">—</span></p>
+            </div>
+          </header>
+
+          <div class="sheet-billto">
+            <h3>Bill to</h3>
+            <p class="sheet-client" id="sheetClientName">Client name</p>
+            <p id="sheetClientAddress"></p>
+          </div>
+
+          <table class="sheet-items">
+            <thead>
+              <tr>
+                <th scope="col">Description</th>
+                <th scope="col" class="num">Qty</th>
+                <th scope="col" class="num">Unit price</th>
+                <th scope="col" class="num">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="sheetItems"></tbody>
+          </table>
+
+          <div class="sheet-totals">
+            <div class="line"><span>Subtotal</span><strong id="subtotal">0.00</strong></div>
+            <div class="line"><span>Discount</span><strong id="discountAmount">0.00</strong></div>
+            <div class="line"><span>Tax</span><strong id="tax">0.00</strong></div>
+            <div class="line grand"><span>Total</span><strong id="total">0.00</strong></div>
+          </div>
+
+          <div class="sheet-notes">
+            <h3>Notes</h3>
+            <p id="sheetNotes"></p>
+          </div>
+        </article>
+      </section>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
