@@ -2,6 +2,14 @@
 
 A printable invoice builder that calculates totals live and keeps your draft in the browser.
 
+## Screenshots
+
+### Homepage
+![Homepage](./assets/screenshots/homepage.png)
+
+### Mobile view
+![Mobile view](./assets/screenshots/mobile.png)
+
 ## Features
 
 - Business and client details with a notes area
